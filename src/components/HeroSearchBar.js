@@ -75,9 +75,9 @@ export default function HeroSearchBar({ mobileTeal = false, onSearch, onLocation
       <div className="hero-mobile-teal-panel">
         <div className="hero-mobile-teal-top">
           <Image
-            src="/img/MaalX logo.png"
-            alt="MaalX"
-            width={112}
+            src="/img/pakdealslogo.png"
+            alt="PakDeals"
+            width={178}
             height={29}
             className="hero-mobile-teal-logo"
           />

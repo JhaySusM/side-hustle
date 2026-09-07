@@ -70,7 +70,7 @@ function exportActivityCSV(rows) {
   const csv = csvRows.map((row) => row.map(csvCell).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
-  a.download = "tradigo_activity_log.csv";
+  a.download = "pakdeals_activity_log.csv";
   a.click();
 }
 

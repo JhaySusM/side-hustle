@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getRewardsSettings, PROMOTION_TYPES } from '@/lib/rewards';
 
 const SETTINGS_FIELDS = [
+  'referralPointsPerSignup',
   'referralPointsPerConversion',
   'minListingsForConversion',
   'fraudDetectionEnabled',

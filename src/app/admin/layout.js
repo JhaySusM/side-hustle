@@ -103,9 +103,9 @@ export default function AdminLayout({ children }) {
         <div className="admin-login-card">
           <div className="admin-login-logo-wrap">
             <Image
-              src="/img/MaalX logo.png"
-              alt="MaalX"
-              width={170}
+              src="/img/pakdealslogo.png"
+              alt="PakDeals"
+              width={264}
               height={43}
               priority
               style={{ width: "auto", height: "auto" }}

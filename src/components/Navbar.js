@@ -397,10 +397,10 @@ export default function Navbar() {
 
   const brandLogo = (
     <Image
-      src="/img/MaalX logo.png"
-      alt="MaalX Logo"
+      src="/img/pakdealslogo.png"
+      alt="PakDeals Logo"
       width={140}
-      height={36}
+      height={23}
       priority
       className="tradigo-navbar-logo-image"
     />

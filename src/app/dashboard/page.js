@@ -346,7 +346,7 @@ export default function DashboardPage() {
             <Row className="g-3 align-items-center mb-4">
               <Col xs={12} md="auto">
                 <div style={{ fontSize: 32, fontWeight: 700, color: "#0f8a76" }}>{rewardsBalance.toLocaleString()}</div>
-                <div className="text-muted small">Referral points{catalog ? ` · earn ${catalog.referralPointsPerConversion} pts per converted referral` : ""}</div>
+                <div className="text-muted small">Referral points{catalog ? ` · earn ${catalog.referralPointsPerSignup} pts per signup + ${catalog.referralPointsPerConversion} pts per converted referral` : ""}</div>
               </Col>
             </Row>
 

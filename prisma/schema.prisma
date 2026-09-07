@@ -85,6 +85,7 @@ model User {
   sellerFeatures     SellerFeature[]
   referralPointsBalance         Int       @default(0)
   referralConversionCreditedAt  DateTime?
+  referralSignupCreditedAt      DateTime?
   pointsTransactions PointsTransaction[]
   badge              UserBadge?
   activityLogs       ActivityLog[] @relation("ActivityLogUser")
@@ -160,7 +161,8 @@ model UserBadge {
 
 model RewardsSettings {
   id                          Int      @id @default(1)
-  referralPointsPerConversion Int      @default(100)
+  referralPointsPerSignup     Int      @default(100)
+  referralPointsPerConversion Int      @default(250)
   minListingsForConversion    Int      @default(1)
   fraudDetectionEnabled       Boolean  @default(true)
   premiumSlotCost             Int      @default(300)

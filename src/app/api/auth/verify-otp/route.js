@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { getRequestUser, toSafeUser } from '@/lib/auth';
 import { verifyOtp, MAX_OTP_ATTEMPTS } from '@/lib/otp';
+import { creditReferralSignup } from '@/lib/rewards';
 
 export async function POST(request) {
   try {
@@ -54,6 +55,12 @@ export async function POST(request) {
         emailVerificationAttempts: 0,
       },
     });
+
+    try {
+      await creditReferralSignup(verifiedUser.id);
+    } catch (rewardError) {
+      console.error('Failed to credit referral signup', rewardError);
+    }
 
     return Response.json({ user: toSafeUser(verifiedUser) });
   } catch (error) {

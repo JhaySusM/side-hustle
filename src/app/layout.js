@@ -3,7 +3,7 @@ import "./globals.css";
 import ChatWidget from "@/components/ChatWidget";
 
 export const metadata = {
-  title: "MaalX",
+  title: "PakDeals",
   description: "The modern marketplace to post, talk, and deal. Buy and sell anything locally with confidence.",
 };
 

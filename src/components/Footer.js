@@ -169,7 +169,7 @@ export default function Footer() {
               </a>
             ))}
           </div>
-          <div className="footer-mobile-home-copy">Classified in Pakistan. @ 2026 MaalX</div>
+          <div className="footer-mobile-home-copy">Classified in Pakistan. @ 2026 PakDeals</div>
         </footer>
       ) : null}
 
@@ -186,7 +186,7 @@ export default function Footer() {
             </div>
           </Col>
           <Col md={4} lg={4} className="mb-3 footer-tradigo-column footer-tradigo-column-center">
-            <h5 className="footer-tradigo-heading">MaalX</h5>
+            <h5 className="footer-tradigo-heading">PakDeals</h5>
             <div className="footer-tradigo-links-inline">
               {FOOTER_LINKS.map((item) => (
                 <a key={item.label} href={item.href} className="footer-tradigo-link-inline">{item.label}</a>
@@ -205,7 +205,7 @@ export default function Footer() {
           </Col>
         </Row>
         <div className="text-center mt-4 footer-tradigo-copy">
-          <small>© 2026 MaalX.com — All rights reserved.</small>
+          <small>© 2026 PakDeals.com — All rights reserved.</small>
         </div>
         </div>
         </footer>

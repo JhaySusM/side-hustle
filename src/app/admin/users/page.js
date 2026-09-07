@@ -21,7 +21,7 @@ function exportUsersCSV(filteredRows) {
   const csv = rows.map((r) => r.join(",")).join("\n");
   const a = document.createElement("a");
   a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
-  a.download = "tradigo_users.csv";
+  a.download = "pakdeals_users.csv";
   a.click();
 }
 

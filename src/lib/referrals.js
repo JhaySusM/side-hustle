@@ -30,7 +30,7 @@ function buildReferralPrefix({ name, email }) {
     return emailPrefix;
   }
 
-  return "TGO";
+  return "PKD";
 }
 
 export function normalizeReferralCode(value) {

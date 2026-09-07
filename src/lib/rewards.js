@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
 export const POINTS_TRANSACTION_TYPES = {
+  EARN_REFERRAL_SIGNUP: "earn_referral_signup",
   EARN_REFERRAL: "earn_referral",
   SPEND_PREMIUM_SLOT: "spend_premium_slot",
   SPEND_BOOST: "spend_boost",
@@ -15,7 +16,8 @@ export const PROMOTION_TYPES = {
 
 const DEFAULT_SETTINGS = {
   id: 1,
-  referralPointsPerConversion: 100,
+  referralPointsPerSignup: 100,
+  referralPointsPerConversion: 250,
   minListingsForConversion: 1,
   fraudDetectionEnabled: true,
   premiumSlotCost: 300,
@@ -32,6 +34,52 @@ export async function getRewardsSettings() {
     create: DEFAULT_SETTINGS,
   });
   return settings;
+}
+
+export async function creditReferralSignup(referredUserId) {
+  const referredUser = await prisma.user.findUnique({
+    where: { id: referredUserId },
+    select: { id: true, referredById: true, referralSignupCreditedAt: true },
+  });
+
+  if (!referredUser || !referredUser.referredById || referredUser.referralSignupCreditedAt) {
+    return null;
+  }
+
+  const settings = await getRewardsSettings();
+
+  return prisma.$transaction(async (tx) => {
+    const alreadyCredited = await tx.user.findUnique({
+      where: { id: referredUserId },
+      select: { referralSignupCreditedAt: true },
+    });
+    if (alreadyCredited?.referralSignupCreditedAt) {
+      return null;
+    }
+
+    const referrer = await tx.user.update({
+      where: { id: referredUser.referredById },
+      data: { referralPointsBalance: { increment: settings.referralPointsPerSignup } },
+      select: { id: true, referralPointsBalance: true },
+    });
+
+    await tx.pointsTransaction.create({
+      data: {
+        userId: referrer.id,
+        type: POINTS_TRANSACTION_TYPES.EARN_REFERRAL_SIGNUP,
+        points: settings.referralPointsPerSignup,
+        balanceAfter: referrer.referralPointsBalance,
+        referenceId: referredUserId,
+      },
+    });
+
+    await tx.user.update({
+      where: { id: referredUserId },
+      data: { referralSignupCreditedAt: new Date() },
+    });
+
+    return referrer;
+  });
 }
 
 export async function creditReferralConversion(referredUserId) {

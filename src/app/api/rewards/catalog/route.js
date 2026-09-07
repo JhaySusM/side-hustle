@@ -4,6 +4,7 @@ export async function GET() {
   const settings = await getRewardsSettings();
 
   return Response.json({
+    referralPointsPerSignup: settings.referralPointsPerSignup,
     referralPointsPerConversion: settings.referralPointsPerConversion,
     premiumSlot: {
       cost: settings.premiumSlotCost,

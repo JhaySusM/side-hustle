@@ -5,7 +5,8 @@ import { useAdminData } from "../_context/AdminDataContext";
 import { useToast } from "../_components/Toast";
 
 const TRANSACTION_LABELS = {
-  earn_referral: "Referral bonus",
+  earn_referral_signup: "Referral bonus (signup)",
+  earn_referral: "Referral bonus (ad posted)",
   spend_premium_slot: "Premium slot",
   spend_boost: "Ad boost",
   spend_badge: "Referrer badge",
@@ -13,7 +14,8 @@ const TRANSACTION_LABELS = {
 };
 
 const EMPTY_SETTINGS = {
-  referralPointsPerConversion: 100,
+  referralPointsPerSignup: 100,
+  referralPointsPerConversion: 250,
   minListingsForConversion: 1,
   fraudDetectionEnabled: true,
   premiumSlotCost: 300,
@@ -124,7 +126,8 @@ export default function AdminRewardsPage() {
             <div>
               <h3>Points economy for referrals, ad promotions, and profile badges.</h3>
               <p>
-                Referrers earn {rewardsData?.settings.referralPointsPerConversion} points once a referred user
+                Referrers earn {rewardsData?.settings.referralPointsPerSignup} points as soon as a referred user
+                registers, then {rewardsData?.settings.referralPointsPerConversion} more once that user
                 posts at least {rewardsData?.settings.minListingsForConversion} listing
                 {rewardsData?.settings.minListingsForConversion === 1 ? "" : "s"}. Points are redeemable for
                 premium ad slots, ad boosts, and a profile badge.
@@ -253,7 +256,17 @@ export default function AdminRewardsPage() {
               <h3>⚙️ Rewards Settings</h3>
             </div>
             <div className="form-group" style={{ marginBottom: 12 }}>
-              <label>Points Per Converted Referral</label>
+              <label>Points Per Successful Referral Signup</label>
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={form.referralPointsPerSignup}
+                onChange={(e) => setForm((prev) => ({ ...prev, referralPointsPerSignup: Math.max(0, Number(e.target.value || 0)) }))}
+              />
+            </div>
+            <div className="form-group" style={{ marginBottom: 12 }}>
+              <label>Points Per Converted Referral (Ad Posted)</label>
               <input
                 type="number"
                 min={0}
