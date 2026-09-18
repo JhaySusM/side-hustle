@@ -2,7 +2,11 @@ const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 
 export function googleRedirectUri(origin) {
-  return `${origin}/api/auth/google/callback`;
+  // Behind Railway's proxy, request.nextUrl.origin resolves to the
+  // container's own bind address rather than the public domain. APP_URL
+  // overrides it with the real public origin; origin is only used as a
+  // fallback for local dev where APP_URL isn't set.
+  return `${process.env.APP_URL || origin}/api/auth/google/callback`;
 }
 
 export function buildGoogleAuthUrl(origin, state) {

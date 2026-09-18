@@ -1,4 +1,4 @@
-package com.tradigo.app;
+package com.pakdeals.app;
 
 import com.getcapacitor.BridgeActivity;
 

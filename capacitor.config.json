@@ -1,6 +1,6 @@
 {
-  "appId": "com.tradigo.app",
-  "appName": "TradiGo",
+  "appId": "com.pakdeals.app",
+  "appName": "PakDeals",
   "webDir": "www",
   "server": {
     "url": "https://side-hustle-eight.vercel.app",
