@@ -3,12 +3,18 @@
   "appName": "PakDeals",
   "webDir": "www",
   "server": {
-    "url": "https://side-hustle-eight.vercel.app",
+    "url": "https://pakdeals-production.up.railway.app",
     "androidScheme": "https",
     "cleartext": false,
     "allowNavigation": [
       "accounts.google.com",
       "www.facebook.com"
     ]
+  },
+  "plugins": {
+    "GoogleAuth": {
+      "scopes": ["profile", "email"],
+      "serverClientId": "398942778063-5ip0ljv19h2etqalnuo0pgdsqdvkvri7.apps.googleusercontent.com"
+    }
   }
 }

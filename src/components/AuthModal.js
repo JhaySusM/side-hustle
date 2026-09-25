@@ -20,6 +20,7 @@ import {
   FormFeedback,
 } from "reactstrap";
 import { PAKISTAN_CITIES, getPostalCodeForCity } from "@/lib/pakistan-cities";
+import { isNativeApp, nativeGoogleSignIn } from "@/lib/native-auth";
 
 // Facebook & WhatsApp sign-in are temporarily hidden from the login/signup modal.
 // The handlers, routes, and OTP screens behind them are left in place to re-enable later.
@@ -53,6 +54,7 @@ export default function AuthModal({ isOpen, toggle, onAuthSuccess, onLoginSucces
   const confirmRef = useRef(null);
 
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const [verifyContext, setVerifyContext] = useState(null); // { email, origin, user } | null
   const [otpCode, setOtpCode] = useState("");
@@ -140,6 +142,31 @@ export default function AuthModal({ isOpen, toggle, onAuthSuccess, onLoginSucces
       };
     });
   }, [isOpen, referralFromQuery]);
+
+  async function handleNativeGoogleLogin() {
+    setError("");
+    setGoogleSubmitting(true);
+    try {
+      const idToken = await nativeGoogleSignIn();
+      const res = await fetch("/api/auth/google/native", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError("Google sign-in failed. Please try again.");
+        return;
+      }
+      completeAuth(data.user, "login");
+    } catch (err) {
+      if (err?.message !== "The user canceled the sign-in flow.") {
+        setError("Google sign-in failed. Please try again.");
+      }
+    } finally {
+      setGoogleSubmitting(false);
+    }
+  }
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -470,10 +497,18 @@ export default function AuthModal({ isOpen, toggle, onAuthSuccess, onLoginSucces
 
         <div className="d-grid gap-2 mb-3">
           <Button
-            tag="a"
-            href="/api/auth/google"
+            tag={isNativeApp() ? "button" : "a"}
+            type={isNativeApp() ? "button" : undefined}
+            href={isNativeApp() ? undefined : "/api/auth/google"}
             color="light"
+            disabled={googleSubmitting}
             className="border d-flex align-items-center justify-content-center gap-2"
+            onClick={(e) => {
+              if (isNativeApp()) {
+                e.preventDefault();
+                handleNativeGoogleLogin();
+              }
+            }}
           >
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
               <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z" />
