@@ -12,9 +12,13 @@
     ]
   },
   "plugins": {
-    "GoogleAuth": {
-      "scopes": ["profile", "email"],
-      "serverClientId": "398942778063-5ip0ljv19h2etqalnuo0pgdsqdvkvri7.apps.googleusercontent.com"
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false,
+        "apple": false,
+        "twitter": false
+      }
     }
   }
 }

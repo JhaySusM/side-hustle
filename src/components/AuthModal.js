@@ -151,10 +151,11 @@ export default function AuthModal({ isOpen, toggle, onAuthSuccess, onLoginSucces
     try {
       idToken = await nativeGoogleSignIn();
     } catch (err) {
-      if (err?.message !== "The user canceled the sign-in flow.") {
+      const message = err?.message || "";
+      if (!/cancel/i.test(message)) {
         // TODO: once native Google sign-in is confirmed working end to end,
         // collapse this back to a plain "Google sign-in failed" message.
-        setError(`Google sign-in failed (native SDK): ${err?.message || "unknown error"}${err?.code ? ` [${err.code}]` : ""}`);
+        setError(`Google sign-in failed (native SDK): ${message || "unknown error"}`);
       }
       setGoogleSubmitting(false);
       return;
