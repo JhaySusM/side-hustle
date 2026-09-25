@@ -77,7 +77,9 @@ export async function POST(request) {
     headers.append("Set-Cookie", `batjee_token=${token}; HttpOnly; Path=/; Max-Age=604800; SameSite=Strict`);
 
     return new Response(JSON.stringify({ user: toSafeUser(user) }), { status: 200, headers });
-  } catch {
-    return Response.json({ error: "google_failed" }, { status: 401 });
+  } catch (err) {
+    // TODO: once native Google sign-in is confirmed working end to end,
+    // collapse this back to a generic "google_failed" without err.message.
+    return Response.json({ error: `google_failed: ${err?.message || "unknown"}` }, { status: 401 });
   }
 }

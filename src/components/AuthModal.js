@@ -146,8 +146,21 @@ export default function AuthModal({ isOpen, toggle, onAuthSuccess, onLoginSucces
   async function handleNativeGoogleLogin() {
     setError("");
     setGoogleSubmitting(true);
+
+    let idToken;
     try {
-      const idToken = await nativeGoogleSignIn();
+      idToken = await nativeGoogleSignIn();
+    } catch (err) {
+      if (err?.message !== "The user canceled the sign-in flow.") {
+        // TODO: once native Google sign-in is confirmed working end to end,
+        // collapse this back to a plain "Google sign-in failed" message.
+        setError(`Google sign-in failed (native SDK): ${err?.message || "unknown error"}${err?.code ? ` [${err.code}]` : ""}`);
+      }
+      setGoogleSubmitting(false);
+      return;
+    }
+
+    try {
       const res = await fetch("/api/auth/google/native", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -155,14 +168,12 @@ export default function AuthModal({ isOpen, toggle, onAuthSuccess, onLoginSucces
       });
       const data = await res.json();
       if (!res.ok) {
-        setError("Google sign-in failed. Please try again.");
+        setError(`Google sign-in failed (server): ${data?.error || res.status}`);
         return;
       }
       completeAuth(data.user, "login");
     } catch (err) {
-      if (err?.message !== "The user canceled the sign-in flow.") {
-        setError("Google sign-in failed. Please try again.");
-      }
+      setError("Google sign-in failed. Please try again.");
     } finally {
       setGoogleSubmitting(false);
     }
