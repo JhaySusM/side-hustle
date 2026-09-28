@@ -22,9 +22,13 @@ export async function nativeGoogleSignIn() {
     await SocialLogin.initialize({ google: { webClientId: GOOGLE_WEB_CLIENT_ID } });
     googleInitialized = true;
   }
+  // No custom scopes: email/profile/name already come from the ID token's
+  // standard OIDC claims. Requesting extra scopes routes through a separate
+  // Google Authorization flow that requires wiring MainActivity manually,
+  // which we don't need here.
   const { result } = await SocialLogin.login({
     provider: "google",
-    options: { scopes: ["email", "profile"] },
+    options: {},
   });
   return result.idToken;
 }
