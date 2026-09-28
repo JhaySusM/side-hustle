@@ -22,6 +22,16 @@ allprojects {
         google()
         mavenCentral()
     }
+    // capgo-capacitor-social-login pulls in androidx.browser:browser at two
+    // conflicting versions transitively (1.9.0 directly, 1.4.0 via
+    // com.google.androidbrowserhelper), which Gradle's compile/runtime
+    // classpath consistency check can't reconcile on its own. Force a single
+    // resolved version across every module to fix it.
+    configurations.all {
+        resolutionStrategy {
+            force 'androidx.browser:browser:1.9.0'
+        }
+    }
 }
 
 task clean(type: Delete) {
