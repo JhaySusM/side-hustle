@@ -1,6 +1,7 @@
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
 import ChatWidget from "@/components/ChatWidget";
+import AppUpdateChecker from "@/components/AppUpdateChecker";
 
 export const metadata = {
   title: "PakDeals",
@@ -13,6 +14,7 @@ export default function RootLayout({ children }) {
       <body>
         {children}
         <ChatWidget />
+        <AppUpdateChecker />
       </body>
     </html>
   );

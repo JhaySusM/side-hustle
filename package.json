@@ -13,6 +13,7 @@
   "dependencies": {
     "@capacitor/android": "^7.6.8",
     "@capacitor/core": "^7.6.8",
+    "@capawesome/capacitor-app-update": "^7.2.0",
     "@capgo/capacitor-social-login": "^7.20.0",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
