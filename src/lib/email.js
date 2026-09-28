@@ -9,6 +9,10 @@ function getTransporter() {
         user: process.env.GMAIL_USER,
         pass: process.env.GMAIL_APP_PASSWORD,
       },
+      // Railway resolves smtp.gmail.com to an IPv6 address, but the
+      // container has no outbound IPv6 route, so the connection fails with
+      // ENETUNREACH before ever reaching Gmail. Force IPv4, which does work.
+      family: 4,
     });
   }
   return transporter;
