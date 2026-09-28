@@ -1,21 +1,28 @@
 import nodemailer from "nodemailer";
+import dns from "dns/promises";
 
-let transporter = null;
-function getTransporter() {
-  if (!transporter) {
-    transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD,
-      },
-      // Railway resolves smtp.gmail.com to an IPv6 address, but the
-      // container has no outbound IPv6 route, so the connection fails with
-      // ENETUNREACH before ever reaching Gmail. Force IPv4, which does work.
-      family: 4,
-    });
-  }
-  return transporter;
+const GMAIL_SMTP_HOST = "smtp.gmail.com";
+
+// Railway's container has no outbound IPv6 route, but nodemailer's own DNS
+// resolution always resolves both A and AAAA records and picks a RANDOM
+// address to connect to — there's no transport option to force IPv4-only
+// (checked nodemailer's source: lib/shared/index.js). So it fails
+// unpredictably (timeout, or ENETUNREACH) whenever it happens to pick an
+// IPv6 address. Resolving the IPv4 address ourselves and connecting to it
+// directly sidesteps that entirely. tls.servername keeps TLS certificate
+// validation working against the real hostname despite connecting by IP.
+async function getTransporter() {
+  const [ipv4] = await dns.resolve4(GMAIL_SMTP_HOST);
+  return nodemailer.createTransport({
+    host: ipv4,
+    port: 465,
+    secure: true,
+    tls: { servername: GMAIL_SMTP_HOST },
+    auth: {
+      user: process.env.GMAIL_USER,
+      pass: process.env.GMAIL_APP_PASSWORD,
+    },
+  });
 }
 
 function otpEmailHtml(code) {
@@ -87,7 +94,8 @@ export async function sendOtpEmail(to, code) {
     return;
   }
 
-  await getTransporter().sendMail({
+  const transporter = await getTransporter();
+  await transporter.sendMail({
     from: `"PakDeals" <${process.env.GMAIL_USER}>`,
     to,
     subject: "Your PakDeals verification code",
