@@ -15,8 +15,9 @@ async function getTransporter() {
   const [ipv4] = await dns.resolve4(GMAIL_SMTP_HOST);
   return nodemailer.createTransport({
     host: ipv4,
-    port: 465,
-    secure: true,
+    port: 587,
+    secure: false,
+    requireTLS: true,
     tls: { servername: GMAIL_SMTP_HOST },
     auth: {
       user: process.env.GMAIL_USER,
