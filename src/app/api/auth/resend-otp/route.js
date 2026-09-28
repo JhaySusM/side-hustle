@@ -22,6 +22,7 @@ export async function POST(request) {
 
     return Response.json({ user: toSafeUser(user), requiresVerification: true });
   } catch (error) {
+    console.error("Failed to resend OTP:", error);
     return Response.json({ error: error.message || 'Failed to resend code' }, { status: 500 });
   }
 }

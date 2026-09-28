@@ -132,6 +132,7 @@ export async function POST(request) {
     try {
       await sendOtpEmail(user.email, otp);
     } catch (emailError) {
+      console.error("Failed to send registration OTP email:", emailError);
       try {
         await prisma.user.delete({ where: { id: user.id } });
       } catch {
