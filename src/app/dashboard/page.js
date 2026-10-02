@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { formatDisplayCurrency } from "@/lib/currency";
 import { formatUserAddress } from "@/lib/address";
+import { resizeImage } from "@/lib/imageResize";
 
 const FALLBACK_IMG = "https://placehold.co/640x420?text=No+Image";
 
@@ -16,7 +17,7 @@ function FavoriteImage({ src, alt }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={imgSrc}
+      src={resizeImage(imgSrc, 480)}
       alt={alt}
       onError={() => setImgSrc(FALLBACK_IMG)}
       style={{

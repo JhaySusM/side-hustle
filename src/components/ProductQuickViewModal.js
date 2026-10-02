@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Modal, ModalBody, Button, Badge, Spinner, Alert, Input } from "reactstrap";
 import { formatDisplayCurrency } from "@/lib/currency";
 import { sendMessage } from "@/lib/message-client";
+import { resizeImage } from "@/lib/imageResize";
 
 const FALLBACK_IMG = "https://placehold.co/800x520?text=No+Image";
 
@@ -182,7 +183,7 @@ export default function ProductQuickViewModal({ productId, isOpen, onClose, view
             <div className="product-quickview-image-wrap">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={product.image || FALLBACK_IMG}
+                src={resizeImage(product.image, 640) || FALLBACK_IMG}
                 alt={product.product_name}
                 className="product-quickview-image"
                 onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }}

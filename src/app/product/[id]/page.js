@@ -18,6 +18,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { sendMessage, uploadMessageImage } from "@/lib/message-client";
 import { formatDisplayCurrency } from "@/lib/currency";
+import { resizeImage } from "@/lib/imageResize";
 
 const FALLBACK_IMG = "https://placehold.co/800x520?text=No+Image";
 
@@ -54,13 +55,13 @@ function formatPostedDate(value) {
   });
 }
 
-function ProductImage({ src, alt, className }) {
+function ProductImage({ src, alt, className, width = 900 }) {
   const [imgSrc, setImgSrc] = useState(src || FALLBACK_IMG);
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={imgSrc}
+      src={resizeImage(imgSrc, width)}
       alt={alt}
       onError={() => setImgSrc(FALLBACK_IMG)}
       className={className}
@@ -298,7 +299,7 @@ export default function ProductDetailPage() {
                             className={`product-detail-thumb ${index === activeImg ? "is-active" : ""}`}
                             onClick={() => setActiveImg(index)}
                           >
-                            <ProductImage src={src} alt={`${product.product_name} ${index + 1}`} className="product-detail-thumb-image" />
+                            <ProductImage src={src} alt={`${product.product_name} ${index + 1}`} className="product-detail-thumb-image" width={160} />
                           </button>
                         ))}
                       </div>

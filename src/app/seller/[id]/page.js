@@ -10,15 +10,16 @@ import Footer from "@/components/Footer";
 import { sendMessage } from "@/lib/message-client";
 import { uploadMessageImage } from "@/lib/message-client";
 import { formatDisplayCurrency } from "@/lib/currency";
+import { resizeImage } from "@/lib/imageResize";
 
 const FALLBACK_IMG = "https://placehold.co/400x180?text=No+Image";
 
-function ListingImage({ src, alt, style }) {
+function ListingImage({ src, alt, style, width = 440 }) {
   const [imgSrc, setImgSrc] = useState(src || FALLBACK_IMG);
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={imgSrc}
+      src={resizeImage(imgSrc, width)}
       alt={alt}
       onError={() => setImgSrc(FALLBACK_IMG)}
       style={style}
@@ -100,6 +101,7 @@ function ListingModal({ item, isOpen, toggle, seller, viewer }) {
           <ListingImage
             src={currentSrc}
             alt={item.product_name}
+            width={900}
             style={{ width: "100%", maxHeight: 300, objectFit: "cover" }}
           />
           <div style={{ position: "absolute", bottom: 8, right: 8, background: "rgba(0,0,0,0.45)", color: "#fff", fontSize: 11, padding: "3px 8px", borderRadius: 20, pointerEvents: "none" }}>

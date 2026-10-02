@@ -12,6 +12,7 @@ import FavoriteButton from "@/components/FavoriteButton";
 import ProductQuickViewModal from "@/components/ProductQuickViewModal";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { formatDisplayCurrency } from "@/lib/currency";
+import { resizeImage } from "@/lib/imageResize";
 
 const FALLBACK_IMG = "https://placehold.co/400x180?text=No+Image";
 
@@ -68,7 +69,7 @@ function ListingImage({ src, alt, style }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={imgSrc}
+      src={resizeImage(imgSrc, 440)}
       alt={alt}
       onError={() => setImgSrc(FALLBACK_IMG)}
       style={style || { width: "100%", height: 180, objectFit: "cover" }}
