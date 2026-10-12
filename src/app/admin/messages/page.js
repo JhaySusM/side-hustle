@@ -237,7 +237,7 @@ export default function AdminMessagesPage() {
                 ) : selected.messages?.length ? (
                   <div className="messages-bubble-col">
                     {selected.messages.map((message) => {
-                      const self = message.senderEmail === "admin@gmail.com" || message.senderName === "Batjee Admin";
+                      const self = message.senderEmail === "admin@gmail.com" || message.senderName === "Batjee Admin" || message.senderName === "PakDeals Admin";
                       return (
                         <div className={`messages-bubble-row${self ? " self" : ""}`} key={message.id}>
                           <div className="messages-bubble">

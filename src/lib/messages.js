@@ -1,6 +1,7 @@
 import { serializeTransaction } from "@/lib/transaction-utils";
 
-const SUPPORT_LISTING_NAME = "Batjee Support";
+const SUPPORT_LISTING_NAME = "PakDeals Support";
+const LEGACY_SUPPORT_LISTING_NAME = "Batjee Support";
 const SUPPORT_RESOLVED_MARKER = "__BATJEE_SUPPORT_RESOLVED__";
 
 export function formatMessageDate(value) {
@@ -26,7 +27,7 @@ export function getMessagePreview(message) {
 export function serializeConversation(conversation, currentUserId) {
   const isSeller = conversation.sellerId === currentUserId;
   const otherParty = isSeller ? conversation.buyer : conversation.seller;
-  const isSupportConversation = conversation.listing?.product_name === SUPPORT_LISTING_NAME;
+  const isSupportConversation = [SUPPORT_LISTING_NAME, LEGACY_SUPPORT_LISTING_NAME].includes(conversation.listing?.product_name);
   const isSupportResolved = isSupportConversation && conversation.messages.at(-1)?.body === SUPPORT_RESOLVED_MARKER;
   const visibleMessages = conversation.messages.filter((message) => message.body !== SUPPORT_RESOLVED_MARKER);
   const messages = visibleMessages.map((message) => ({
