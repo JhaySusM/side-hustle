@@ -165,7 +165,7 @@ export default function AuthModal({ isOpen, toggle, onAuthSuccess, onLoginSucces
       const res = await fetch("/api/auth/google/native", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
+        body: JSON.stringify({ idToken, referralCode: registerData.referralCode }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -511,7 +511,13 @@ export default function AuthModal({ isOpen, toggle, onAuthSuccess, onLoginSucces
           <Button
             tag={isNativeApp() ? "button" : "a"}
             type={isNativeApp() ? "button" : undefined}
-            href={isNativeApp() ? undefined : "/api/auth/google"}
+            href={
+              isNativeApp()
+                ? undefined
+                : registerData.referralCode
+                  ? `/api/auth/google?ref=${encodeURIComponent(registerData.referralCode)}`
+                  : "/api/auth/google"
+            }
             color="light"
             disabled={googleSubmitting}
             className="border d-flex align-items-center justify-content-center gap-2"
