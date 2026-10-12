@@ -165,7 +165,10 @@ export function hydrateSellersList(sellers, products = []) {
 const LISTING_STATUS_MAP = { Pending: "pending", Active: "approved", Sold: "approved", Inactive: "rejected" };
 
 export function mapProductsToListingRows(products) {
-  return products.slice(0, 200).map((product) => {
+  // Keep every pending item in the 200-row cap so the queue always matches the dashboard count.
+  const pending = products.filter((product) => (LISTING_STATUS_MAP[product.product_status] || "pending") === "pending");
+  const others = products.filter((product) => (LISTING_STATUS_MAP[product.product_status] || "pending") !== "pending");
+  return [...pending, ...others].slice(0, 200).map((product) => {
     const name = product.product_name || "Untitled listing";
     const lowerName = name.toLowerCase();
     const maybeIllegal = lowerName.includes("gun") || lowerName.includes("pistol") || lowerName.includes("weapon");
@@ -206,7 +209,7 @@ export function hydrateDashboardStats(users, products, transactions, summary) {
   const activeSellers = activeUsers.filter((user) => sellerIds.has(user.id)).length;
   const activeBuyers = Math.max(activeUsers.length - activeSellers, 0);
   const conversionRate = products.length ? ((transactions.length / products.length) * 100).toFixed(1) : "0.0";
-  const pendingCount = products.filter((product) => product.product_status === "Pending").length;
+  const pendingCount = products.filter((product) => (LISTING_STATUS_MAP[product.product_status] || "pending") === "pending").length;
 
   return {
     activeSellers,

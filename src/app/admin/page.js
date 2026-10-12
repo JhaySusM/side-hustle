@@ -74,12 +74,14 @@ export default function AdminDashboardPage() {
             <StatCard
               className="dashboard-stat-feature"
               label="Transactions Today"
+              href="/admin/activity"
               value={activity.transactionsToday.toLocaleString()}
               icon="💸"
             />
             <StatCard
               className="dashboard-stat-feature"
               label="Pending Approval"
+              href="/admin/listings"
               value={dashboardStats.pendingCount.toLocaleString()}
               valueStyle={{ color: "var(--warn)" }}
               delta="⚠ Needs review"
@@ -90,17 +92,17 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="dashboard-side-grid">
-          <StatCard label="New Listings Today" value={activity.newListingsToday.toLocaleString()} icon="📢" />
-          <StatCard label="New Registrations" value={activity.newRegistration.toLocaleString()} delta="Last 7 days" icon="🆕" />
-          <StatCard label="Active Buyers" value={dashboardStats.activeBuyers.toLocaleString()} icon="🛒" />
-          <StatCard label="Active Sellers" value={dashboardStats.activeSellers.toLocaleString()} icon="🏪" />
+          <StatCard label="New Listings Today" value={activity.newListingsToday.toLocaleString()} icon="📢" href="/admin/listings" />
+          <StatCard label="New Registrations" value={activity.newRegistration.toLocaleString()} delta="Last 7 days" icon="🆕" href="/admin/users" />
+          <StatCard label="Active Buyers" value={dashboardStats.activeBuyers.toLocaleString()} icon="🛒" href="/admin/users" />
+          <StatCard label="Active Sellers" value={dashboardStats.activeSellers.toLocaleString()} icon="🏪" href="/admin/sellers" />
         </div>
       </div>
 
       <div className="dashboard-activity-grid">
-        <StatCard label="DAU" value={activity.dau.toLocaleString()} delta="Live activity" icon="👤" />
-        <StatCard label="WAU" value={activity.wau.toLocaleString()} delta="Live activity" icon="📅" />
-        <StatCard label="MAU" value={activity.mau.toLocaleString()} delta="Live activity" icon="📆" />
+        <StatCard label="DAU" value={activity.dau.toLocaleString()} delta="Live activity" icon="👤" href="/admin/analytics" />
+        <StatCard label="WAU" value={activity.wau.toLocaleString()} delta="Live activity" icon="📅" href="/admin/analytics" />
+        <StatCard label="MAU" value={activity.mau.toLocaleString()} delta="Live activity" icon="📆" href="/admin/analytics" />
       </div>
 
       <div className="dashboard-panel-grid">
