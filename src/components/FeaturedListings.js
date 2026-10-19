@@ -180,7 +180,7 @@ function FeaturedListings({ filter, subcategoryFilter, locationFilter, search = 
       return left[1].firstIndex - right[1].firstIndex;
     })
     .slice(0, 2);
-  const mobileHomeListings = groupedSource.slice(0, 4);
+  const mobileHomeListings = groupedSource.slice(0, 18);
   const normalizedFilter = normalizeCategoryName(filter || "");
 
   const heading = normalizedSearch
@@ -362,6 +362,13 @@ function FeaturedListings({ filter, subcategoryFilter, locationFilter, search = 
 
             <div className="featured-category-header featured-mobile-home-header">
               <h4 className="featured-category-title featured-mobile-home-title">Recently viewed</h4>
+            </div>
+
+            <div className="featured-mobile-home-grid">
+              {mobileHomeListings.map((item) => renderListingCard(item, { mobileHome: true }))}
+            </div>
+
+            <div className="featured-mobile-home-more">
               <button
                 type="button"
                 className="featured-category-link featured-mobile-home-link"
@@ -369,10 +376,6 @@ function FeaturedListings({ filter, subcategoryFilter, locationFilter, search = 
               >
                 View More
               </button>
-            </div>
-
-            <div className="featured-mobile-home-grid">
-              {mobileHomeListings.map((item) => renderListingCard(item, { mobileHome: true }))}
             </div>
           </div>
 

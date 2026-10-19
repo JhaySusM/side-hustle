@@ -870,6 +870,12 @@ body {
     line-height: 1.2;
   }
 
+  .featured-mobile-home-more {
+    display: flex;
+    justify-content: center;
+    padding: 14px 0 4px;
+  }
+
   .featured-mobile-home-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
