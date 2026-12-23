@@ -6,7 +6,8 @@ import { hashPassword } from "@/lib/passwords";
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@gmail.com";
 const ADMIN_DEFAULT_PASSWORD = process.env.ADMIN_DEFAULT_PASSWORD || "admin1234";
-const SUPPORT_LISTING_NAME = "Batjee Support";
+const SUPPORT_LISTING_NAME = "PakDeals Support";
+const LEGACY_SUPPORT_LISTING_NAME = "Batjee Support";
 const SUPPORT_RESOLVED_MARKER = "__BATJEE_SUPPORT_RESOLVED__";
 
 const conversationInclude = {
@@ -51,23 +52,39 @@ function getParticipantIds(conversation) {
   return [conversation.buyerId, conversation.sellerId];
 }
 
+// One-time rename of rows created while the platform was still called Batjee.
+async function renameLegacySupportData(adminId) {
+  await prisma.productList.updateMany({
+    where: { user_id: adminId, product_name: LEGACY_SUPPORT_LISTING_NAME },
+    data: { product_name: SUPPORT_LISTING_NAME },
+  });
+  await prisma.conversationMessage.updateMany({
+    where: { senderId: adminId, body: "Hello! Tell us your concern here and the Batjee admin team will review it." },
+    data: { body: "Hello! Tell us your concern here and the PakDeals admin team will review it." },
+  });
+}
+
 // Only seeds the admin account on first run — never overwrites an existing
 // password, so rotating it doesn't get silently reset back to the default.
 async function ensureAdminUser() {
   const existing = await prisma.user.findUnique({ where: { email: ADMIN_EMAIL } });
   if (existing) {
+    await renameLegacySupportData(existing.id);
+    if (existing.name === "Batjee Admin") {
+      return prisma.user.update({ where: { id: existing.id }, data: { name: "PakDeals Admin" } });
+    }
     return existing;
   }
 
   return prisma.user.create({
     data: {
       email: ADMIN_EMAIL,
-      name: "Batjee Admin",
+      name: "PakDeals Admin",
       password: await hashPassword(ADMIN_DEFAULT_PASSWORD),
       user_type: "admin",
       status: "active",
       emailVerifiedAt: new Date(),
-      address: "Batjee Support Desk",
+      address: "PakDeals Support Desk",
     },
   });
 }
@@ -182,7 +199,7 @@ export async function PATCH(request) {
     }
 
     if (action === "solve_support") {
-      if (conversation.listing?.product_name !== SUPPORT_LISTING_NAME) {
+      if (![SUPPORT_LISTING_NAME, LEGACY_SUPPORT_LISTING_NAME].includes(conversation.listing?.product_name)) {
         return Response.json({ error: "Only admin support conversations can be marked as solved" }, { status: 400 });
       }
 

@@ -422,7 +422,7 @@ export default function MessagesPage() {
             <div>
               <div className="fw-semibold" style={{ color: "#0f172a" }}>Need help with a concern?</div>
               <div className="text-muted small">
-                Open an in-app support chat with Batjee Admin for account, listing, or platform concerns.
+                Open an in-app support chat with PakDeals Admin for account, listing, or platform concerns.
               </div>
             </div>
             <Button
@@ -441,6 +441,23 @@ export default function MessagesPage() {
           </Card>
         ) : conversations.length === 0 ? (
           <Card className={`border-0 ${isMobile ? "shadow-none rounded-0" : "shadow-sm"}`}>
+            {isMobile ? (
+              <div style={{ margin: 12, padding: "12px 14px", borderRadius: 14, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>
+                  Need admin help?
+                </div>
+                <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.5 }}>
+                  Open a direct support chat with PakDeals Admin.
+                </div>
+                <button
+                  type="button"
+                  onClick={handleContactAdmin}
+                  style={{ display: "inline-block", marginTop: 8, color: "#0a9e8f", fontSize: 12, fontWeight: 700, textDecoration: "none", border: "none", background: "transparent", padding: 0 }}
+                >
+                  Contact Admin →
+                </button>
+              </div>
+            ) : null}
             <CardBody className="text-center py-5 text-muted">
               <div style={{ fontSize: 48 }}>💬</div>
               <div className="fw-semibold mt-2">No messages yet</div>
@@ -469,7 +486,7 @@ export default function MessagesPage() {
                       Need admin help?
                     </div>
                     <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.5 }}>
-                      Open a direct support chat with Batjee Admin.
+                      Open a direct support chat with PakDeals Admin.
                     </div>
                     <button
                       type="button"

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { generateUniqueReferralCode } from "@/lib/referrals";
+import { generateUniqueReferralCode, normalizeReferralCode } from "@/lib/referrals";
 
 const PROVIDER_COLUMN = {
   google: "googleId",
@@ -11,7 +11,7 @@ const PROVIDER_COLUMN = {
 // - Existing account with the same (provider-verified) email -> link the
 //   provider id onto it, since the provider already confirmed ownership.
 // - Otherwise -> create a new, password-less account.
-export async function findOrCreateOAuthUser({ provider, providerId, email, name }) {
+export async function findOrCreateOAuthUser({ provider, providerId, email, name, inviteCode }) {
   const column = PROVIDER_COLUMN[provider];
   if (!column) {
     throw new Error(`Unknown OAuth provider: ${provider}`);
@@ -40,8 +40,15 @@ export async function findOrCreateOAuthUser({ provider, providerId, email, name 
 
   const referralCode = await generateUniqueReferralCode({ name, email: normalizedEmail });
 
+  // An unknown referral code is ignored rather than failing the sign-in.
+  const normalizedInviteCode = normalizeReferralCode(inviteCode);
+  const referrer = normalizedInviteCode
+    ? await prisma.user.findUnique({ where: { referralCode: normalizedInviteCode }, select: { id: true } })
+    : null;
+
   return prisma.user.create({
     data: {
+      referredById: referrer?.id || null,
       email: normalizedEmail,
       name: name || null,
       password: null,

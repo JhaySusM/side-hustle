@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { exchangeGoogleCode, fetchGoogleUser } from "@/lib/oauth-google";
 import { findOrCreateOAuthUser } from "@/lib/oauth-users";
 import { ensureUserReferralCode } from "@/lib/referrals";
+import { creditReferralSignup } from "@/lib/rewards";
 import { toSafeUser } from "@/lib/auth";
 import { logActivity } from "@/lib/activity-log";
 import { prisma } from "@/lib/prisma";
@@ -19,6 +20,8 @@ function failureRedirect(publicOrigin, reason) {
   });
 }
 
+const CLEAR_REF_COOKIE = "oauth_ref=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax";
+
 export async function GET(request) {
   const origin = request.nextUrl.origin;
   // Behind Railway's proxy, request.nextUrl.origin resolves to the
@@ -33,6 +36,7 @@ export async function GET(request) {
   const cookieHeader = request.headers.get("cookie") || "";
   const stateMatch = cookieHeader.match(/(?:^|; )oauth_state=([^;]+)/);
   const expectedState = stateMatch ? decodeURIComponent(stateMatch[1]) : null;
+  const refMatch = cookieHeader.match(/(?:^|; )oauth_ref=([^;]+)/);
 
   if (!code || !state || !expectedState || state !== expectedState) {
     return failureRedirect(publicOrigin, "google_failed");
@@ -51,8 +55,14 @@ export async function GET(request) {
       providerId: googleUser.id,
       email: googleUser.email,
       name: googleUser.name,
+      inviteCode: refMatch ? decodeURIComponent(refMatch[1]) : null,
     });
     user = await ensureUserReferralCode(user);
+    try {
+      await creditReferralSignup(user.id);
+    } catch (rewardError) {
+      console.error("Failed to credit referral signup", rewardError);
+    }
     await logActivity(prisma, {
       userId: user.id,
       action: "login",
@@ -68,6 +78,7 @@ export async function GET(request) {
     const headers = new Headers({ Location: `${publicOrigin}/dashboard` });
     headers.append("Set-Cookie", `batjee_token=${token}; HttpOnly; Path=/; Max-Age=604800; SameSite=Strict`);
     headers.append("Set-Cookie", CLEAR_STATE_COOKIE);
+    headers.append("Set-Cookie", CLEAR_REF_COOKIE);
 
     return new Response(null, { status: 302, headers });
   } catch {

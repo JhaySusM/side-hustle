@@ -35,6 +35,8 @@ export default function AdminRewardsPage() {
   const [saving, setSaving] = useState(false);
 
   const [adjustUserId, setAdjustUserId] = useState("");
+  const [adjustUserQuery, setAdjustUserQuery] = useState("");
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [adjustPoints, setAdjustPoints] = useState("");
   const [adjustNote, setAdjustNote] = useState("");
   const [adjustBusy, setAdjustBusy] = useState(false);
@@ -62,6 +64,15 @@ export default function AdminRewardsPage() {
   }, []);
 
   const usersById = useMemo(() => new Map((users || []).map((u) => [u.id, u])), [users]);
+
+  const filteredUsers = useMemo(() => {
+    const q = adjustUserQuery.trim().toLowerCase();
+    const list = users || [];
+    if (!q) return list.slice(0, 50);
+    return list
+      .filter((u) => `${u.name || ""} ${u.email || ""} #${u.id} ${u.id}`.toLowerCase().includes(q))
+      .slice(0, 50);
+  }, [users, adjustUserQuery]);
 
   async function handleSaveSettings() {
     setSaving(true);
@@ -103,6 +114,7 @@ export default function AdminRewardsPage() {
       if (!res.ok) throw new Error(data.error || "Failed to adjust points");
       showToast(`✅ ${points > 0 ? "Added" : "Removed"} ${Math.abs(points)} pts.`, "ok");
       setAdjustUserId("");
+      setAdjustUserQuery("");
       setAdjustPoints("");
       setAdjustNote("");
       await loadRewards();
@@ -208,17 +220,62 @@ export default function AdminRewardsPage() {
               <p>Add or remove points from a user&apos;s balance (e.g. support cases or fraud reversal).</p>
             </div>
           </div>
+          <div style={{ padding: "18px 22px 22px" }}>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-            <div className="form-group" style={{ minWidth: 220 }}>
+            <div className="form-group" style={{ minWidth: 220, position: "relative" }}>
               <label>User</label>
-              <select value={adjustUserId} onChange={(e) => setAdjustUserId(e.target.value)}>
-                <option value="">Select a user</option>
-                {(users || []).map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name || u.email} (#{u.id})
-                  </option>
-                ))}
-              </select>
+              <input
+                type="text"
+                placeholder="Search by name, email or ID"
+                value={adjustUserQuery}
+                autoComplete="off"
+                onChange={(e) => {
+                  setAdjustUserQuery(e.target.value);
+                  setAdjustUserId("");
+                  setUserMenuOpen(true);
+                }}
+                onFocus={() => setUserMenuOpen(true)}
+                onBlur={() => setTimeout(() => setUserMenuOpen(false), 150)}
+              />
+              {userMenuOpen && !adjustUserId ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "100%",
+                    left: 0,
+                    right: 0,
+                    zIndex: 20,
+                    marginTop: 4,
+                    maxHeight: 240,
+                    overflowY: "auto",
+                    background: "#fff",
+                    border: "1px solid rgba(215,222,234,.95)",
+                    borderRadius: 12,
+                    boxShadow: "0 8px 24px rgba(15,23,42,.12)",
+                  }}
+                >
+                  {filteredUsers.length ? (
+                    filteredUsers.map((u) => (
+                      <div
+                        key={u.id}
+                        onMouseDown={() => {
+                          setAdjustUserId(String(u.id));
+                          setAdjustUserQuery(`${u.name || u.email} (#${u.id})`);
+                          setUserMenuOpen(false);
+                        }}
+                        style={{ padding: "8px 12px", cursor: "pointer", fontSize: 13 }}
+                      >
+                        {u.name || u.email} (#{u.id})
+                        {u.name && u.email ? (
+                          <span style={{ color: "var(--mut)" }}> · {u.email}</span>
+                        ) : null}
+                      </div>
+                    ))
+                  ) : (
+                    <div style={{ padding: "8px 12px", fontSize: 13, color: "var(--mut)" }}>No users found</div>
+                  )}
+                </div>
+              ) : null}
             </div>
             <div className="form-group" style={{ width: 140 }}>
               <label>Points (+/-)</label>
@@ -248,6 +305,7 @@ export default function AdminRewardsPage() {
               Current balance: {usersById.get(Number(adjustUserId))?.referralPointsBalance ?? "unknown"} pts
             </div>
           ) : null}
+          </div>
         </div>
 
         <div className="referral-side">

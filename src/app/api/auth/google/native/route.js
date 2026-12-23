@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { findOrCreateOAuthUser } from "@/lib/oauth-users";
 import { ensureUserReferralCode } from "@/lib/referrals";
+import { creditReferralSignup } from "@/lib/rewards";
 import { toSafeUser } from "@/lib/auth";
 import { logActivity } from "@/lib/activity-log";
 import { prisma } from "@/lib/prisma";
@@ -59,8 +60,14 @@ export async function POST(request) {
       providerId: googleUser.id,
       email: googleUser.email,
       name: googleUser.name,
+      inviteCode: typeof body.referralCode === "string" ? body.referralCode : null,
     });
     user = await ensureUserReferralCode(user);
+    try {
+      await creditReferralSignup(user.id);
+    } catch (rewardError) {
+      console.error("Failed to credit referral signup", rewardError);
+    }
     await logActivity(prisma, {
       userId: user.id,
       action: "login",
